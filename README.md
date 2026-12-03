@@ -2,10 +2,10 @@ Required Notice: Copyright 2026 (https://github.com/HyperPythonCrypto)
 
 # FolioTrack — Stock Ledger, FIFO Realized P&L & Statutory Charge Manager
 
-FolioTrack is a desktop stock tracking and accounting application built with **Python**, **CustomTkinter**, and **SQLite**. It helps traders and investors log intraday and delivery trades, calculate realized profits and losses using First-In-First-Out (FIFO) lot matching for delivery trades and chronological lot matching for intraday trades, configure persistent broker-wise tax and brokerage profiles, filter records, view itemized tax breakdowns, and export reports to CSV or JSON[cite: 1].
+FolioTrack is a desktop stock tracking and accounting application built with **Python**, **CustomTkinter**, and **SQLite**. It helps traders and investors log intraday and delivery trades, calculate realized profits and losses using First-In-First-Out (FIFO) lot matching for delivery trades and chronological lot matching for intraday trades, configure persistent broker-wise tax and brokerage profiles, filter records, view itemized tax breakdowns, and export reports to CSV or JSON.
 
 ![FolioTrack Main Window Overview](screenshots/main_overview.png)
-*Suggested capture: Full desktop window showing the top navigation tabs (**Ledger & Entry**, **Realized P&L (FIFO)**, **Tax Settings**) and active layout[cite: 1].*
+*Suggested capture: Full desktop window showing the top navigation tabs (**Ledger & Entry**, **Realized P&L (FIFO)**, **Tax Settings**) and active layout.*
 
 ---
 
@@ -29,7 +29,7 @@ FolioTrack is a desktop stock tracking and accounting application built with **P
 - [Configuration Reference](#configuration-reference)
 - [Database Schema & Local Storage](#database-schema--local-storage)
 - [Troubleshooting & Common Edge Cases](#troubleshooting--common-edge-cases)
-- [Roadmap & Future Enhancements](#roadmap--future-enhancements)[cite: 1]
+- [Roadmap & Future Enhancements](#roadmap--future-enhancements)
 
 ---
 
@@ -48,25 +48,25 @@ FolioTrack is a desktop stock tracking and accounting application built with **P
 - **Summary Metrics Panel:** Displays **Net Profit**, **Net Loss**, **Delivery Profit**, **Delivery Loss**, **Intraday Profit**, **Intraday Loss**, **Gross Profit**, and **Taxes Applied**.
 - **Live Itemized Tax Breakdown:** Calculates turnover, brokerage (with optional intraday cap), STT, stamp duty, exchange transaction charges, SEBI turnover charges, GST, and total taxes in real time as you enter trade details.
 - **Persistent Custom Broker Profiles:** Preloaded with **Zerodha** and **Sharekhan** configurations, supports adding custom brokers via dialog, and auto-saves edits to `broker_profiles.json`.
-- **Interactive Filtering & CSV/JSON Export:** Filter ledger rows and FIFO realized matches dynamically by ticker, trade mode, side, P&L outcome, and date ranges, then export the current filtered view to `.csv` or `.json`[cite: 1].
+- **Interactive Filtering & CSV/JSON Export:** Filter ledger rows and FIFO realized matches dynamically by ticker, trade mode, side, P&L outcome, and date ranges, then export the current filtered view to `.csv` or `.json`.
 
 ---
 
 ## Project Structure
 
-```text
-foliotrack/
-├── config.py              # Window size, font family/sizes, layout constants, DB/JSON paths
-├── main.py                # Application entry point, window centering, tab view & refresh wiring
-├── database.py            # SQLite schema, CRUD operations, validation rules, FIFO & Intraday P&L
-├── ledger.py              # Ledger & Entry tab UI, form validation, live tax preview, filter & export
-├── dashboard.py           # Realized P&L tab UI, FIFO table, metrics panel, filter & export
-├── filter_logic.py        # Pure helper functions for filtering ledger rows and FIFO match records
-├── tax_calculation.py     # Itemized statutory tax & brokerage calculation engine
-├── tax_settings.py        # Tax Settings tab UI, broker accordions, JSON persistence
-├── history.db             # SQLite database file (created automatically at runtime)
-└── broker_profiles.json   # Persisted broker tax configurations (created/updated automatically)
-```[cite: 1]
+- `foliotrack/` (project root)
+  - `config.py` — Window size, font family/sizes, layout constants, and DB/JSON paths
+  - `main.py` — Application entry point, window centering, tab view, and refresh wiring
+  - `database.py` — SQLite schema, CRUD operations, validation rules, and FIFO/Intraday P&L
+  - `ledger.py` — Ledger & Entry tab UI, form validation, live tax preview, filter, and export
+  - `dashboard.py` — Realized P&L tab UI, FIFO table, metrics panel, filter, and export
+  - `filter_logic.py` — Pure helper functions for filtering ledger rows and FIFO match records
+  - `tax_calculation.py` — Itemized statutory tax and brokerage calculation engine
+  - `tax_settings.py` — Tax Settings tab UI, broker accordions, and JSON persistence
+  - `run.bash` — Helper script for launching the application
+  - `history.db` — SQLite database file (created automatically at runtime)
+  - `broker_profiles.json` — Persisted broker tax configurations (created/updated automatically)
+  - `screenshots/` — Image assets referenced in this README
 
 ---
 
@@ -74,15 +74,15 @@ foliotrack/
 
 ### 1. Trade Logging & Intraday Aggregation
 - Inputs are normalized before persistence:
-  - `ticker`: stripped and uppercased (e.g., `infy` -> `INFY`)
+  - `ticker`: stripped and uppercased (for example, `infy` becomes `INFY`)
   - `trade_mode`: stripped and capitalized (`Intraday` or `Delivery`)
   - `buy_or_sell`: stripped and capitalized (`Buy` or `Sell`)
   - `broker`: stripped (defaults to `"Zerodha"` if blank)
 - When saving an `Intraday` trade, `save_trade_to_db()` checks for an existing row matching `(date, ticker, trade_mode='INTRADAY', buy_or_sell, broker)`. If found, it merges the quantities, computes a volume-weighted average price:
 
-`new_price = ((old_qty * old_price) + (quantity * price)) / (old_qty + quantity)`
+$$new\_price = \frac{(old\_qty \times old\_price) + (quantity \times price)}{old\_qty + quantity}$$
 
-and accumulates `taxes` (`old_taxes + taxes`) into that row. Otherwise, it inserts a new row[cite: 1].
+and accumulates `taxes` (`old_taxes + taxes`) into that row. Otherwise, it inserts a new row.
 
 ### 2. Delivery Quantity, Chronological Sell & Deletion Checks
 - `get_available_quantity(ticker, trade_mode="Delivery", up_to_date=None)`: Sums `Buy` quantities and subtracts `Sell` quantities for the matching ticker and mode (optionally filtered to `date <= up_to_date`).
@@ -91,22 +91,22 @@ and accumulates `taxes` (`old_taxes + taxes`) into that row. Otherwise, it inser
   - Inserts the proposed sell on `sell_date` and simulates running share inventory from earliest to latest date.
   - Rejects the trade if `running_qty < qty` at any point (either on `sell_date` itself or on a subsequent existing sell date).
 - `validate_delete_trade(trade_id)`:
-  - Before deleting a `Delivery` `Buy` row, simulates remaining `Delivery` trades for that ticker in chronological order and blocks deletion if a subsequent sell would lack share coverage[cite: 1].
+  - Before deleting a `Delivery` `Buy` row, simulates remaining `Delivery` trades for that ticker in chronological order and blocks deletion if a subsequent sell would lack share coverage.
 
 ### 3. FIFO Delivery Realized P&L
 - `calculate_fifo_pnl(ticker=None)` fetches `Delivery` trades ordered by `date ASC, id ASC`.
 - Each `Buy` appends a lot `{"id", "date", "qty", "price"}` to a FIFO queue keyed by `(ticker, trade_mode)`.
 - Each `Sell` consumes oldest buy lots first (`matched_qty = min(oldest_buy["qty"], sell_remaining_qty)`), recording realized P&L per match as:
 
-`realized_pnl = (sell_price - buy_price) * matched_qty`[cite: 1]
+$$realized\_pnl = (sell\_price - buy\_price) \times matched\_qty$$
 
 ### 4. Chronological Intraday Realized P&L
 - `calculate_intraday_summary()` groups `Intraday` rows by `(date, ticker)` ordered by `date ASC, id ASC`.
 - Within each `(date, ticker)` day-group, buy lots and sell lots are matched sequentially in FIFO order:
 
-`realized = (sell_lot_price - buy_lot_price) * matched_qty`
+$$realized = (sell\_lot\_price - buy\_lot\_price) \times matched\_qty$$
 
-- Non-negative matches add to `intraday_profit`; negative matches add to `intraday_loss`[cite: 1].
+- Non-negative matches add to `intraday_profit`; negative matches add to `intraday_loss`.
 
 ### 5. Statutory Charges & Live Tax Breakdown
 `calculate_tax_breakdown(...)` computes transaction charges on `turnover = quantity * price` using the selected broker profile:
@@ -123,11 +123,11 @@ and accumulates `taxes` (`old_taxes + taxes`) into that row. Otherwise, it inser
   - `exchange_txn = turnover * exchange_txn_rate`
   - `sebi_charges = turnover * sebi_rate`
   - `gst = (brokerage + exchange_txn + sebi_charges) * gst_rate`
-  - `total = round(brokerage + stt + stamp_duty + exchange_txn + sebi_charges + gst, 2)`[cite: 1]
+  - `total = round(brokerage + stt + stamp_duty + exchange_txn + sebi_charges + gst, 2)`
 
 ### 6. Persistent Broker Profiles
 - `load_broker_profiles()` reads `BROKER_PROFILES_PATH` (`broker_profiles.json`), merges missing keys from defaults if needed, and creates the file with default profiles (`Zerodha` and `Sharekhan`) if it does not yet exist.
-- Editing any field (`<KeyRelease>` or `<FocusOut>`) or adding a new broker immediately updates `broker_profiles` in memory, writes `broker_profiles.json`, and refreshes the broker dropdown in the **Ledger & Entry** tab[cite: 1].
+- Editing any field (`<KeyRelease>` or `<FocusOut>`) or adding a new broker immediately updates `broker_profiles` in memory, writes `broker_profiles.json`, and refreshes the broker dropdown in the **Ledger & Entry** tab.
 
 ---
 
@@ -170,7 +170,7 @@ On first launch, FolioTrack will:
 3. Create `broker_profiles.json` with default broker configurations if absent.
 
 ![FolioTrack Startup](screenshots/startup_window.png)
-*Suggested capture: Application window right after launching `python main.py`.*[cite: 1]
+*Suggested capture: Application window right after launching `python main.py`.*
 
 ---
 
@@ -192,17 +192,17 @@ On first launch, FolioTrack will:
    - As you type valid `Quantity` and `Price` values (or change mode, side, or broker), the **Estimated Tax Breakdown** box updates automatically before saving.
 3. **Save or Delete Trades:**
    - Click **SAVE TRANSACTION** to validate and store the trade.
-   - To delete a trade, click its **ID** in the first column of the **Trade History Ledger** table (ID turns red on hover). Delivery buy lots required by later delivery sells are protected from accidental deletion[cite: 1].
+   - To delete a trade, click its **ID** in the first column of the **Trade History Ledger** table (ID turns red on hover). Delivery buy lots required by later delivery sells are protected from accidental deletion.
 
 ### Tab 2: Realized P&L (FIFO)
 ![Realized P&L FIFO Tab](screenshots/fifo_dashboard_tab.png)
 *Suggested capture: Realized FIFO match table on the left with profit/loss color coding and the 2-column Metrics Panel on the right.*
 
-- **FIFO Realized P&L Report (Left):** Lists each matched buy/sell delivery slice with **Ticker**, **Trade Mode**, **Buy ID**, **Sell ID**, **Qty**, **Buy Price**, **Sell Price**, and **Realized P&L (INR)** (green for `>= 0`, red for `< 0`).
+- **FIFO Realized P&L Report (Left):** Lists each matched buy/sell delivery slice with **Ticker**, **Trade Mode**, **Buy ID**, **Sell ID**, **Qty**, **Buy Price**, **Sell Price**, and **Realized P&L (INR)** (green for non-negative values, red for negative values).
 - **Metrics Panel (Right):** Summarizes:
   - **Overall:** `Net Profit` (`Gross Profit - Taxes Applied`) and `Net Loss` (`Delivery Loss + Intraday Loss`)
   - **Mode-wise:** `Delivery Profit`, `Delivery Loss`, `Intraday Profit`, `Intraday Loss`
-  - **Totals:** `Gross Profit` (`Delivery Profit + Intraday Profit`) and `Taxes Applied` (sum of `taxes` across all trades in `stocks`)[cite: 1]
+  - **Totals:** `Gross Profit` (`Delivery Profit + Intraday Profit`) and `Taxes Applied` (sum of `taxes` across all trades in `stocks`)
 
 ### Tab 3: Tax Settings
 ![Tax Settings Tab](screenshots/tax_settings_tab.png)
@@ -210,7 +210,7 @@ On first launch, FolioTrack will:
 
 - Click any broker header button (`▸ Broker Name` / `▾ Broker Name`) to expand or collapse its rate fields.
 - Modify any rate or intraday brokerage cap; valid numeric changes auto-save to `broker_profiles.json` and update the **Ledger & Entry** broker dropdown.
-- Click **+ Add Broker** to enter a new broker name and create a new accordion initialized from the default profile template[cite: 1].
+- Click **+ Add Broker** to enter a new broker name and create a new accordion initialized from the default profile template.
 
 ---
 
@@ -234,7 +234,7 @@ Both **Ledger & Entry** and **Realized P&L (FIFO)** include filter controls and 
   - Note: Overall **Metrics Panel** cards on the FIFO tab reflect full-dataset totals rather than only filtered rows.
 
 ![Exported Report Example](screenshots/export_sample.png)
-*Suggested capture: Example of an exported `.csv` or `.json` file opened in a spreadsheet or code editor.*[cite: 1]
+*Suggested capture: Example of an exported `.csv` or `.json` file opened in a spreadsheet or code editor.*
 
 ---
 
@@ -257,7 +257,7 @@ Defined in `config.py`:
 | `ELEMENT_WIDTH` | `210` | Default control width |
 | `ELEMENT_HEIGHT` | `34` | Default entry/menu height |
 | `BUTTON_HEIGHT` | `38` | Default action button height |
-| `STATUS_WRAP_LENGTH` | `200` | Word-wrap width for status messages |[cite: 1]
+| `STATUS_WRAP_LENGTH` | `200` | Word-wrap width for status messages |
 
 ---
 
@@ -298,7 +298,7 @@ Each broker key maps to stringified numeric rate/cap fields:
     "gst_rate": "0.18"
   }
 }
-```[cite: 1]
+```
 
 ---
 
@@ -308,7 +308,7 @@ Each broker key maps to stringified numeric rate/cap fields:
 - **Sell Blocked by Chronological Check:** If you enter a `Delivery` sell dated earlier than the buy lot(s) that supply those shares—or if inserting that sell would cause a later existing sell to exceed available shares—saving is blocked with a chronological error message.
 - **Cannot Delete a Delivery Buy:** If deleting a `Delivery` `Buy` would leave a later `Delivery` `Sell` with insufficient shares, deletion is blocked until dependent sells are handled.
 - **Corrupted `broker_profiles.json`:** If JSON parsing fails, `load_broker_profiles()` logs a warning in the console and falls back to default configurations rather than crashing startup.
-- **Font Rendering Across Operating Systems:** `config.py` specifies `"Segoe UI"`. On Linux or macOS, if `"Segoe UI"` is unavailable, `customtkinter` falls back to a system font automatically, or you can change `FONT_FAMILY` in `config.py`.[cite: 1]
+- **Font Rendering Across Operating Systems:** `config.py` specifies `"Segoe UI"`. On Linux or macOS, if `"Segoe UI"` is unavailable, `customtkinter` falls back to a system font automatically, or you can change `FONT_FAMILY` in `config.py`.
 
 ---
 
@@ -317,4 +317,4 @@ Each broker key maps to stringified numeric rate/cap fields:
 - Open delivery holdings summary per ticker (remaining shares, average buy price, unrealized P&L with manual/live prices)
 - Edit existing trades in place with full re-validation
 - Broker deletion/rename support in **Tax Settings**
-- Unit test suite (`pytest`) covering FIFO matching, intraday lot matching, chronological validation, and tax formulas[cite: 1]
+- Unit test suite (`pytest`) covering FIFO matching, intraday lot matching, chronological validation, and tax formulas
