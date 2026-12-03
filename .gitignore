@@ -1,21 +1,28 @@
-# Python
+# Virtual environment & Python artifacts
+.venv/
+venv/
 __pycache__/
 *.py[cod]
+*$py.class
 *.egg-info/
-venv/
-.venv/
 
-# OS & Editors
+# Local SQLite database & user-generated broker config
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+broker_profiles.json
+
+# Exports & build/packaging outputs
+*.csv
+*.json
+!broker_profiles.example.json
+dist/
+build/
+
+# OS & editor files
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
-
-# Project-specific local files (adjust as needed)
-*.db
-*.sqlite3
-broker_profiles.json
-dist/
-build/
-run.bash
-history.db
+*.swp

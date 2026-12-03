@@ -5,7 +5,7 @@ Required Notice: Copyright 2026 (https://github.com/HyperPythonCrypto)
 FolioTrack is a desktop stock tracking and accounting application built with **Python**, **CustomTkinter**, and **SQLite**. It helps traders and investors log intraday and delivery trades, calculate realized profits and losses using First-In-First-Out (FIFO) lot matching for delivery trades and chronological lot matching for intraday trades, configure persistent broker-wise tax and brokerage profiles, filter records, view itemized tax breakdowns, and export reports to CSV or JSON.
 
 > **Image Placeholder — Application Overview Screenshot**
-> `![FolioTrack Main Window Overview](screenshots/main-overview.png)`
+> `![FolioTrack Main Window Overview](screenshots/main_overview.png)`
 > *Suggested capture:* Full desktop window showing the top navigation tabs (**Ledger & Entry**, **Realized P&L (FIFO)**, **Tax Settings**) and active layout.
 
 ---
@@ -171,7 +171,7 @@ On first launch, FolioTrack will:
 3. Create `broker_profiles.json` with default broker configurations if absent.
 
 > **Image Placeholder — First Launch / Console & Window**
-> `![FolioTrack Startup](screenshots/startup-window.png)`
+> `![FolioTrack Startup](screenshots/startup_window.png)`
 > *Suggested capture:* Application window right after launching `python main.py`.
 
 ---
@@ -180,7 +180,7 @@ On first launch, FolioTrack will:
 
 ### Tab 1: Ledger & Entry
 > **Image Placeholder — Ledger & Entry Tab**
-> `![Ledger and Entry Tab](screenshots/ledger-tab.png)`
+> `![Ledger and Entry Tab](screenshots/ledger_tab.png)`
 > *Suggested capture:* Left trade entry form, status feedback, live Estimated Tax Breakdown card, and right filter bar + trade history table.
 
 1. **Enter Trade Details (Left Sidebar):**
@@ -199,7 +199,7 @@ On first launch, FolioTrack will:
 
 ### Tab 2: Realized P&L (FIFO)
 > **Image Placeholder — Realized P&L (FIFO) & Metrics Panel**
-> `![Realized P&L FIFO Tab](screenshots/fifo-dashboard-tab.png)`
+> `![Realized P&L FIFO Tab](screenshots/fifo_dashboard_tab.png)`
 > *Suggested capture:* Realized FIFO match table on the left with profit/loss color coding and the 2-column Metrics Panel on the right.
 
 - **FIFO Realized P&L Report (Left):** Lists each matched buy/sell delivery slice with **Ticker**, **Trade Mode**, **Buy ID**, **Sell ID**, **Qty**, **Buy Price**, **Sell Price**, and **Realized P&L (INR)** (green for $\ge 0$, red for $< 0$).
@@ -210,7 +210,7 @@ On first launch, FolioTrack will:
 
 ### Tab 3: Tax Settings
 > **Image Placeholder — Tax Settings Broker Accordions**
-> `![Tax Settings Tab](screenshots/tax-settings-tab.png)`
+> `![Tax Settings Tab](screenshots/tax_settings_tab.png)`
 > *Suggested capture:* Expanded and collapsed broker cards with rate/cap inputs, auto-save confirmation message, and the `+ Add Broker` button.
 
 - Click any broker header button (`▸ Broker Name` / `▾ Broker Name`) to expand or collapse its rate fields.
@@ -239,7 +239,7 @@ Both **Ledger & Entry** and **Realized P&L (FIFO)** include filter controls and 
   - Note: Overall **Metrics Panel** cards on the FIFO tab reflect full-dataset totals rather than only filtered rows.
 
 > **Image Placeholder — Exported CSV / JSON Sample**
-> `![Exported Report Example](screenshots/export-sample.png)`
+> `![Exported Report Example](screenshots/export_sample.png)`
 > *Suggested capture:* Example of an exported `.csv` or `.json` file opened in a spreadsheet or code editor.
 
 ---
